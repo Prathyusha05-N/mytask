@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catch the Ball Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: white;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 80%;
+      height: 70%;
+      background: #111;
+      border: 2px solid #00ffcc;
+      border-radius: 10px;
+      margin-top: 30px;
+      overflow: hidden;
+    }
+
+    #player {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      width: 80px;
+      height: 20px;
+      background: #00ffcc;
+      border-radius: 10px;
+      transform: translateX(-50%);
+    }
+
+    #ball {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 25px;
+      height: 25px;
+      background: #ff4757;
+      border-radius: 50%;
+      transform: translateX(-50%);
+    }
+
+    #scoreBoard {
+      margin-top: 10px;
+      font-size: 18px;
+    }
+
+    button {
+      margin-top: 15px;
+      background: #00ffcc;
+      color: #111;
+      font-weight: bold;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00d4aa;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 Catch the Ball Game</h1>
+  <div id="scoreBoard">Score: <span id="score">0</span></div>
+  <div id="gameArea">
+    <div id="player"></div>
+    <div id="ball"></div>
+  </div>
+  <button onclick="startGame()">Start Game</button>
+
+  <script>
+    const player = document.getElementById("player");
+    const ball = document.getElementById("ball");
+    const gameArea = document.getElementById("gameArea");
+    const scoreDisplay = document.getElementById("score");
+
+    let playerX = gameArea.offsetWidth / 2 - 40;
+    let ballY = 0;
+    let ballX = Math.random() * (gameArea.offsetWidth - 25);
+    let score = 0;
+    let gameRunning = false;
+    let speed = 3;
+
+    // Move player with arrow keys
+    document.addEventListener("keydown", (e) => {
+      if (!gameRunning) return;
+      if (e.key === "ArrowLeft" && playerX > 0) playerX -= 20;
+      if (e.key === "ArrowRight" && playerX < gameArea.offsetWidth - 80)
+        playerX += 20;
+      player.style.left = playerX + "px";
+    });
+
+    function dropBall() {
+      if (!gameRunning) return;
+
+      ballY += speed;
+      ball.style.top = ballY + "px";
+
+      // Check collision
+      if (
+        ballY > gameArea.offsetHeight - 40 &&
+        ballX + 25 > playerX &&
+        ballX < playerX + 80
+      ) {
+        score++;
+        scoreDisplay.textContent = score;
+        resetBall();
+        speed += 0.3;
+      }
+
+      // Missed ball
+      if (ballY > gameArea.offsetHeight) {
+        alert("Game Over! 🎮 Your Score: " + score);
+        gameRunning = false;
+        speed = 3;
+        score = 0;
+        scoreDisplay.textContent = score;
+      }
+
+      if (gameRunning) requestAnimationFrame(dropBall);
+    }
+
+    function resetBall() {
+      ballY = 0;
+      ballX = Math.random() * (gameArea.offsetWidth - 25);
+      ball.style.left = ballX + "px";
+      ball.style.top = ballY + "px";
+    }
+
+    function startGame() {
+      if (gameRunning) return;
+      gameRunning = true;
+      score = 0;
+      speed = 3;
+      resetBall();
+      dropBall();
+    }
+  </script>
+</body>
+</html>
